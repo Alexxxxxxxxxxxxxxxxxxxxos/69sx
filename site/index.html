@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4d6381">
+<meta name="description" content="Alex's little corner of the internet.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="alex gjinji">
+<meta property="og:description" content="Alex's little corner of the internet.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<title>alex gjinji</title>
+<script src="opening.js"></script>
+<link rel="stylesheet" href="vendor/swiper/swiper-bundle.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="timeline.css">
+<script src="ps3-wave/background-gradients-night.js" defer></script>
+<script src="ps3-wave/background-gradients-day.js" defer></script>
+<script src="ps3-wave/spline-settings.js" defer></script>
+<script src="ps3-wave/portfolio-settings.js" defer></script>
+<script src="ps3-wave/spline-reverse.js" defer></script>
+<script src="ps3-wave/spline.js" defer></script>
+<script src="ps3-wave/bootstrap.js" defer></script>
+<script src="site.js" defer></script>
+<script src="vendor/swiper/swiper-bundle.min.js" defer></script>
+<script src="prototype.js" defer></script>
+<script src="pictureflow.js" defer></script>
+<script src="timeline.js" defer></script>
+</head>
+<body>
+<div class="xmb-background" id="xmb-background" aria-hidden="true"><canvas id="ps3-canvas"></canvas></div>
+<main class="name-layer"><h1>alex gjinji</h1></main>
+<section class="prototype" aria-label="Portfolio prototype">
+ <div class="proto-menu">
+ <nav class="proto-nav" aria-label="Portfolio sections" role="tablist">
+  <button type="button" role="tab" id="tab-about" data-section="about" aria-selected="true" aria-controls="proto-panel" tabindex="0"><img src="assets/xmb-icons/menu_user.png" alt=""><span>about me</span></button>
+  <button type="button" role="tab" id="tab-music" data-section="music" aria-selected="false" aria-controls="proto-panel" tabindex="-1"><img src="assets/xmb-icons/music.png" alt=""><span>music</span></button>
+  <button type="button" role="tab" id="tab-tech" data-section="tech" aria-selected="false" aria-controls="proto-panel" tabindex="-1"><img src="assets/xmb-icons/settings.png" alt=""><span>tech</span></button>
+  <button type="button" role="tab" id="tab-more" data-section="more" aria-selected="false" aria-controls="proto-panel" tabindex="-1"><img src="assets/xmb-icons/folder.png" alt=""><span>more</span></button>
+ </nav>
+ <div class="proto-section" id="proto-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-about">
+   <h2 class="proto-heading"><img id="proto-heading-icon" src="assets/xmb-icons/menu_user.png" alt=""><span id="proto-heading-text">about me</span></h2>
+   <ul id="proto-list" class="proto-list" aria-label="About me sections">
+    <li><button type="button" data-copy="who-i-am" aria-pressed="true"><img src="assets/xmb-icons/menu_user.png" alt=""><span>who i am</span></button></li>
+    <li><button type="button" data-copy="where-ive-been" aria-pressed="false"><img src="assets/xmb-icons/menu_room.png" alt=""><span>where i've been</span></button></li>
+    <li><button type="button" data-copy="the-future" aria-pressed="false"><img src="assets/xmb-icons/history.png" alt=""><span>the future</span></button></li>
+   </ul>
+ </div>
+ </div>
+ <aside class="proto-reading" id="proto-reading" tabindex="0" aria-labelledby="reading-title" aria-live="polite">
+   <h2 id="reading-title">who i am</h2>
+   <div class="reading-copy" id="reading-body">
+     <p>i’m an amateur, accredited photographer based in south-east london. i’ve won two staff recognition awards on major photography platforms, and i’m also extremely knowledgeable about finance and economics.</p>
+     <p>my main interests are geopolitics, machine learning, economics and business studies. i’m especially interested in artificial intelligence: fine-tuning my own models, creating my own skills and working on projects wherever i can.</p>
+   </div>
+   <div class="reading-copy" id="reading-future" hidden>
+     <p>my greatest dream is to work in the banking world, in the field of financial planning and analysis. this is because of my ability to rapidly analyse company financials and find potential vulnerabilities where profit can be made or losses can be avoided.</p>
+   </div>
+   <div class="reading-copy" id="reading-tech" hidden>
+     <p>my primary computer is my 2024, 16 inch macbook pro. this has 128gb of unified memory, 2tb storage and is an absolute powerhouse. this is where i do all of my ai model development, and if my compute level needed is higher than what i have available to me and my stack of local models, i will offset the compute by renting compute from available providers or frontier models.</p>
+     <p>i shoot my photography on a nikon z6 iii with a 24-70mm f/4 s lens. in the future i would like to be able to get a gimbal, such as the dji rs 5, but right now that’s just a dream that hopefully one day i will be able to achieve.</p>
+     <p>my ultimate tech dream is of course, the apple vision pro. why wouldn’t it be?</p>
+   </div>
+   <div class="contact-links" id="reading-more" hidden>
+     <ul class="contact-list" aria-label="contact and social links">
+       <li><span>instagram</span><a href="https://www.instagram.com/nvshmem/">@nvshmem</a></li>
+       <li><span>flickr</span><a href="https://www.flickr.com/photos/qehk/">@qehk</a></li>
+       <li><span>reddit</span><a href="https://www.reddit.com/user/69cx/">u/69cx</a></li>
+       <li><span>email</span><a href="mailto:alex@cy39.com">alex@cy39.com</a></li>
+       <li><span>email</span><a href="mailto:admin@69sx.com">admin@69sx.com</a></li>
+     </ul>
+     <p class="contact-message">whether you want to say hi, network or just ask me something, feel free to get in touch using any of these!</p>
+   </div>
+   <div id="reading-music" class="music-flow" hidden>
+     <div id="album-flow" class="album-flow" tabindex="0" role="region" aria-label="Album collection. Use left and right arrow keys to browse.">
+       <div id="album-swiper" class="swiper album-swiper">
+         <div class="swiper-wrapper">
+         <div class="swiper-slide" data-title="Crop Circle 2" data-artist="Nines"><button type="button" class="album-cover" aria-label="Crop Circle 2 by Nines"><img src="assets/albums/crop-circle-2.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Take Care" data-artist="Drake"><button type="button" class="album-cover" aria-label="Take Care by Drake"><img src="assets/albums/take-care.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="For Lack of a Better Name" data-artist="deadmau5"><button type="button" class="album-cover" aria-label="For Lack of a Better Name by deadmau5"><img src="assets/albums/for-lack-of-a-better-name.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Wamp 2 Dem" data-artist="Giggs"><button type="button" class="album-cover" aria-label="Wamp 2 Dem by Giggs"><img src="assets/albums/wamp-2-dem.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Zero Tolerance" data-artist="Giggs"><button type="button" class="album-cover" aria-label="Zero Tolerance by Giggs"><img src="assets/albums/zero-tolerance.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Quit While You’re Ahead" data-artist="Nines"><button type="button" class="album-cover" aria-label="Quit While You’re Ahead by Nines"><img src="assets/albums/quit-while-youre-ahead.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="80’s Baby" data-artist="Skrapz"><button type="button" class="album-cover" aria-label="80’s Baby by Skrapz"><img src="assets/albums/80s-baby.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Skrapz Is Back, Pt. II" data-artist="Skrapz"><button type="button" class="album-cover" aria-label="Skrapz Is Back, Pt. II by Skrapz"><img src="assets/albums/skrapz-is-back-pt-2.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="From Church Rd. to Hollywood" data-artist="Nines"><button type="button" class="album-cover" aria-label="From Church Rd. to Hollywood by Nines"><img src="assets/albums/nines-from-church-rd-to-hollywood.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Gone Till November" data-artist="Nines"><button type="button" class="album-cover" aria-label="Gone Till November by Nines"><img src="assets/albums/nines-gone-till-november.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Loyal to the Soil" data-artist="Nines"><button type="button" class="album-cover" aria-label="Loyal to the Soil by Nines"><img src="assets/albums/nines-loyal-to-the-soil.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="One Foot In" data-artist="Nines"><button type="button" class="album-cover" aria-label="One Foot In by Nines"><img src="assets/albums/nines-one-foot-in.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="One Foot Out" data-artist="Nines"><button type="button" class="album-cover" aria-label="One Foot Out by Nines"><img src="assets/albums/nines-one-foot-out.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Crop Circle" data-artist="Nines"><button type="button" class="album-cover" aria-label="Crop Circle by Nines"><img src="assets/albums/nines-crop-circle.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Crabs in a Bucket" data-artist="Nines"><button type="button" class="album-cover" aria-label="Crabs in a Bucket by Nines"><img src="assets/albums/nines-crabs-in-a-bucket.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Crop Circle 3" data-artist="Nines"><button type="button" class="album-cover" aria-label="Crop Circle 3 by Nines"><img src="assets/albums/nines-crop-circle-3.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Lost Tapes" data-artist="Nines"><button type="button" class="album-cover" aria-label="Lost Tapes by Nines"><img src="assets/albums/nines-lost-tapes.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Young Nina" data-artist="Nines"><button type="button" class="album-cover" aria-label="Young Nina by Nines"><img src="assets/albums/nines-young-nina.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="True Stories" data-artist="Booter Bee"><button type="button" class="album-cover" aria-label="True Stories by Booter Bee"><img src="assets/albums/booter-bee-true-stories.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Common Sense" data-artist="J Hus"><button type="button" class="album-cover" aria-label="Common Sense by J Hus"><img src="assets/albums/common-sense.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Beautiful and Brutal Yard" data-artist="J Hus"><button type="button" class="album-cover" aria-label="Beautiful and Brutal Yard by J Hus"><img src="assets/albums/beautiful-brutal-yard.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Famous?" data-artist="Jme"><button type="button" class="album-cover" aria-label="Famous? by Jme"><img src="assets/albums/famous.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Greatest Hits" data-artist="Skepta"><button type="button" class="album-cover" aria-label="Greatest Hits by Skepta"><img src="assets/albums/greatest-hits-skepta.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Microphone Champion" data-artist="Skepta"><button type="button" class="album-cover" aria-label="Microphone Champion by Skepta"><img src="assets/albums/microphone-champion.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Cool Relax" data-artist="Jon B."><button type="button" class="album-cover" aria-label="Cool Relax by Jon B."><img src="assets/albums/cool-relax.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Trapo" data-artist="K-Trap"><button type="button" class="album-cover" aria-label="Trapo by K-Trap"><img src="assets/albums/k-trap-trapo.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Call Me Loose" data-artist="Loski"><button type="button" class="album-cover" aria-label="Call Me Loose by Loski"><img src="assets/albums/loski-call-me-loose.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Deeper Than Rap" data-artist="Rick Ross"><button type="button" class="album-cover" aria-label="Deeper Than Rap by Rick Ross"><img src="assets/albums/rick-ross-deeper-than-rap.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Teflon Don" data-artist="Rick Ross"><button type="button" class="album-cover" aria-label="Teflon Don by Rick Ross"><img src="assets/albums/rick-ross-teflon-don.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="Konnichiwa" data-artist="Skepta"><button type="button" class="album-cover" aria-label="Konnichiwa by Skepta"><img src="assets/albums/konnichiwa.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="The One" data-artist="Headie One"><button type="button" class="album-cover" aria-label="The One by Headie One"><img src="assets/albums/headie-one-the-one.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         <div class="swiper-slide" data-title="10/10 (Remix)" data-artist="P Money"><button type="button" class="album-cover" aria-label="10/10 (Remix) by P Money"><img src="assets/albums/p-money-10-10-remix.jpg" alt="" width="600" height="600" loading="lazy"></button></div>
+         </div>
+       </div>
+       <div class="album-details">
+         <button type="button" id="album-prev" class="album-arrow" aria-label="Previous album">‹</button>
+         <div class="album-caption"><p id="album-title">crop circle 2</p><p id="album-artist">nines</p></div>
+         <button type="button" id="album-next" class="album-arrow" aria-label="Next album">›</button>
+       </div>
+       <p id="album-count" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
+     </div>
+   </div>
+   <section class="journey journey-interactive" id="reading-timeline" aria-label="where i've been" hidden>
+     <div class="timeline-tabs" role="tablist" aria-label="places i’ve lived">
+       <button type="button" role="tab" id="place-tab-devon" aria-selected="true" aria-controls="place-panel-devon" tabindex="0">
+         <span class="timeline-dot" aria-hidden="true"></span>
+         <span class="timeline-year"><time datetime="2011">2011</time> — <time datetime="2023">2023</time></span>
+         <span class="timeline-place">devon</span>
+       </button>
+       <button type="button" role="tab" id="place-tab-algarve" aria-selected="false" aria-controls="place-panel-algarve" tabindex="-1">
+         <span class="timeline-dot" aria-hidden="true"></span>
+         <span class="timeline-year"><time datetime="2023">2023</time> — <time datetime="2024">2024</time></span>
+         <span class="timeline-place">algarve</span>
+       </button>
+       <button type="button" role="tab" id="place-tab-exeter" aria-selected="false" aria-controls="place-panel-exeter" tabindex="-1">
+         <span class="timeline-dot" aria-hidden="true"></span>
+         <span class="timeline-year"><time datetime="2024">2024</time> — <time datetime="2025">2025</time></span>
+         <span class="timeline-place">exeter</span>
+       </button>
+       <button type="button" role="tab" id="place-tab-bromley" aria-selected="false" aria-controls="place-panel-bromley" tabindex="-1">
+         <span class="timeline-dot" aria-hidden="true"></span>
+         <span class="timeline-year"><time datetime="2026">2026</time> — present</span>
+         <span class="timeline-place">bromley</span>
+       </button>
+     </div>
+     <div class="timeline-stories">
+       <div class="timeline-story" role="tabpanel" id="place-panel-devon" aria-labelledby="place-tab-devon" tabindex="0">
+         <h3>devon, england</h3>
+         <p>this is where i grew up and where home will always be for me. i still travel down frequently since moving away.</p>
+       </div>
+       <div class="timeline-story" role="tabpanel" id="place-panel-algarve" aria-labelledby="place-tab-algarve" tabindex="0" hidden>
+         <h3>algarve, portugal</h3>
+         <p>moving to the algarve not only let me enjoy some well-deserved heat for around 300 days a year, but taught me about how other cultures live. it was a wholeheartedly eye-opening experience.</p>
+       </div>
+       <div class="timeline-story" role="tabpanel" id="place-panel-exeter" aria-labelledby="place-tab-exeter" tabindex="0" hidden>
+         <h3>exeter, england</h3>
+         <p>a short intermission in my life, but one of the most crucial looking back. moving back to the uk after portugal allowed me to find myself again and truly become a happier person.</p>
+       </div>
+       <div class="timeline-story" role="tabpanel" id="place-panel-bromley" aria-labelledby="place-tab-bromley" tabindex="0" hidden>
+         <h3>bromley, south-east london</h3>
+         <p>arguably the most important move of my life. i’ve met wonderful people i never thought i’d meet, experienced new ways of living and new adventures — and i’m sure there’s much more to come.</p>
+       </div>
+     </div>
+   </section>
+ </aside>
+</section>
+<footer class="icon-credit" hidden><a href="https://github.com/libretro/retroarch-assets/tree/master/xmb/monochrome">icons by libretro</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+<div class="screen" hidden>
+ <header class="topbar"><a class="identity" href="#home"><strong>69sx</strong><span>alex's corner of the internet</span></a><time id="clock" aria-label="Current time in London"></time></header>
+ <main id="home" class="interface">
+  <div class="welcome"><p>Welcome to</p><h1>Alex's world<span>.</span></h1><p>A little corner of the internet.</p></div>
+  <nav class="categories" data-xmb-categories aria-label="Explore Alex's world">
+   <button type="button" data-category="about" aria-label="About Alex"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="7"/><path d="M10 39c0-9 6-14 14-14s14 5 14 14"/></svg><span>About</span></button>
+   <button type="button" data-category="photography" aria-label="Photography"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 15h8l3-5h12l3 5h8v23H7z"/><circle cx="24" cy="26" r="7"/></svg><span>Photography</span></button>
+   <button type="button" data-category="music" aria-label="Music"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 34V11l18-4v23M20 18l18-4"/><ellipse cx="14" cy="35" rx="6" ry="4"/><ellipse cx="32" cy="31" rx="6" ry="4"/></svg><span>Music</span></button>
+   <button type="button" data-category="interests" aria-label="Interests"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v38M5 24h38M10.5 10.5l27 27M37.5 10.5l-27 27"/><circle cx="24" cy="24" r="7"/></svg><span>Interests</span></button>
+  </nav>
+  <section class="menus" aria-label="Explore topics">
+   <div class="xmb-list" data-xmb-list="about"><button type="button" data-item="hello"><i>✦</i><span>hello, i'm alex<small>the person behind 69sx</small></span><b>›</b></button><button type="button" data-item="london"><i>⌖</i><span>london<small>home, always</small></span><b>›</b></button><button type="button" data-item="site"><i>◌</i><span>this little space<small>why it exists</small></span><b>›</b></button></div>
+   <div class="xmb-list" data-xmb-list="photography" hidden><button type="button" data-item="eye"><i>◉</i><span>finding the photo<small>street, architecture, moments</small></span><b>›</b></button><button type="button" data-item="camera"><i>▣</i><span>the camera<small>nikon z6 iii</small></span><b>›</b></button><button type="button" data-item="approach"><i>◇</i><span>how i see it<small>composition, timing, stories</small></span><b>›</b></button></div>
+   <div class="xmb-list" data-xmb-list="music" hidden><button type="button" data-item="sound"><i>♫</i><span>the soundtrack<small>what's in rotation</small></span><b>›</b></button><button type="button" data-item="uk"><i>◈</i><span>sounds from here<small>grime, uk rap, garage</small></span><b>›</b></button><button type="button" data-item="electronic"><i>∿</i><span>after hours<small>electronic &amp; everything else</small></span><b>›</b></button></div>
+   <div class="xmb-list" data-xmb-list="interests" hidden><button type="button" data-item="technology"><i>⌘</i><span>technology<small>computers, ai and making things</small></span><b>›</b></button><button type="button" data-item="style"><i>✧</i><span>style<small>fashion, design and details</small></span><b>›</b></button><button type="button" data-item="cars"><i>◉</i><span>cars<small>engineering, speed and character</small></span><b>›</b></button><button type="button" data-item="more"><i>＋</i><span>the rest<small>there's always something else</small></span><b>›</b></button></div>
+  </section>
+  <section class="details" aria-label="More about Alex">
+   <article data-detail="hello" hidden><p class="detail-kicker">ABOUT / ALEX</p><h2>hello, i'm alex.</h2><p>I'm from London, and I tend to get really interested in things. Photography, music, computers, fashion, cars — this is where all of that can live together.</p></article>
+   <article data-detail="london" hidden><p class="detail-kicker">ABOUT / LONDON</p><h2>london, always.</h2><p>The streets, the people, the skyline, the strange little moments. It’s home, and there’s always another photograph waiting somewhere.</p></article>
+   <article data-detail="site" hidden><p class="detail-kicker">ABOUT / 69SX</p><h2>a space of my own.</h2><p>69sx is my little corner of the internet: a place for what I’m making, what I’m listening to, and whatever else I’m into.</p></article>
+   <article data-detail="eye" hidden><p class="detail-kicker">PHOTOGRAPHY / THE EYE</p><h2>finding the photo.</h2><p>I love street photography, architecture and documentary moments — especially when timing, geometry and a little visual irony come together.</p></article>
+   <article data-detail="camera" hidden><p class="detail-kicker">PHOTOGRAPHY / KIT</p><h2>nikon z6 iii.</h2><p>Usually with the NIKKOR Z 24–70mm f/4 S. Flexible enough to go out with no plan and see what turns up.</p></article>
+   <article data-detail="approach" hidden><p class="detail-kicker">PHOTOGRAPHY / APPROACH</p><h2>look a little longer.</h2><p>Good framing, straight lines when they matter, and a moment that says something without needing an explanation.</p></article>
+   <article data-detail="sound" hidden><p class="detail-kicker">MUSIC / IN ROTATION</p><h2>the soundtrack.</h2><p>From grime and UK rap to garage, bassline and electronic music. The production matters just as much as the story.</p></article>
+   <article data-detail="uk" hidden><p class="detail-kicker">MUSIC / FROM HERE</p><h2>sounds from here.</h2><p>Nines, Skrapz, Skepta, Wiley, Chip, Giggs and plenty more. Different voices, different eras, all with their own place.</p></article>
+   <article data-detail="electronic" hidden><p class="detail-kicker">MUSIC / AFTER HOURS</p><h2>after hours.</h2><p>Sometimes it’s deadmau5 or Kaskade. Sometimes it’s whatever sounds right at the time.</p></article>
+   <article data-detail="technology" hidden><p class="detail-kicker">INTERESTS / TECHNOLOGY</p><h2>how does it work?</h2><p>Computers, local AI, building things and going down technical rabbit holes. Curiosity is usually where the fun starts.</p></article>
+   <article data-detail="style" hidden><p class="detail-kicker">INTERESTS / STYLE</p><h2>the details matter.</h2><p>Fashion, design and watches: the shape, the materials, the construction, and the little things that give an object character.</p></article>
+   <article data-detail="cars" hidden><p class="detail-kicker">INTERESTS / CARS</p><h2>more than numbers.</h2><p>Performance cars, unusual engineering and sim racing — from a quick hatchback to something entirely ridiculous.</p></article>
+   <article data-detail="more" hidden><p class="detail-kicker">INTERESTS / EVERYTHING ELSE</p><h2>always curious.</h2><p>There’s always another thing to discover, a better question to ask, or a new obsession waiting around the corner.</p></article>
+   <button class="detail-close" type="button" data-close-detail hidden>Back <span>×</span></button>
+  </section>
+ </main>
+ <footer class="bottom-bar"><div class="controls"><span><b>← →</b> switch category</span><span><b>↑ ↓</b> move</span><span><b>↵</b> open</span><span><b>esc</b> back</span></div><p>PERSONAL SYSTEM / 69SX</p></footer>
+</div>
+
+</body>
+</html>
