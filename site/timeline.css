@@ -97,3 +97,24 @@
 .proto-reading.is-timeline .journey-interactive .timeline-story h3{margin:0 0 9px}
 .proto-reading.is-timeline .journey-interactive .timeline-story p{font-size:clamp(15px,1.15vw,17px);line-height:1.7}
 @media(min-width:1400px){.proto-reading.is-timeline{max-width:680px}}
+
+/* Give the places the same heading and content alignment as who i am. */
+.proto-reading.is-timeline h2{
+ font-size:clamp(24px,2.3vw,34px);font-weight:400;letter-spacing:normal;line-height:1.2;margin:0 0 16px;
+}
+.proto-reading.is-timeline .journey-interactive{width:100%;max-width:65ch}
+.proto-reading.is-timeline .timeline-stories{max-width:65ch}
+.timeline-year{font-size:clamp(10px,.8vw,12px)}
+@media(min-width:901px){
+ .proto-reading.is-timeline{
+  left:clamp(500px,35vw,600px);right:clamp(32px,4vw,72px);
+  top:clamp(260px,41vh,470px);max-width:none;
+ }
+}
+@media(min-width:1200px){
+ .proto-reading.is-timeline{
+  display:grid;grid-template-columns:clamp(155px,14vw,220px) minmax(0,1fr);
+  column-gap:clamp(28px,3vw,52px);align-items:start;
+ }
+ .proto-reading.is-timeline h2{margin:0;white-space:nowrap}
+}
