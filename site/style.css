@@ -5,7 +5,7 @@
 html{background:var(--bg);-webkit-text-size-adjust:100%}
 html.lenis{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
 body{color:var(--ink);font:500 16px/1.4 Geist,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
-a,button{font:inherit;color:inherit;letter-spacing:inherit}
+a,button{-webkit-tap-highlight-color:transparent;font:inherit;color:inherit;letter-spacing:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid currentColor;outline-offset:4px}
 header{position:fixed;inset:0 0 auto;z-index:9;height:var(--top);display:flex;justify-content:space-between;align-items:center;padding:0 var(--pad);pointer-events:none}
@@ -40,7 +40,8 @@ nav{display:flex;gap:22px}
 .pic canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .small canvas{image-rendering:auto}
 /* lines that move the way they read */
-.flow .rush .w,.flow .drop .w{display:inline-block;opacity:clamp(0,var(--on,0)*4,1);will-change:transform}
+.flow .rush .w,.flow .drop .w{display:inline-block;opacity:clamp(0,var(--on,0)*4,1)}
+.flow .near.rush .w,.flow .near.drop .w{will-change:transform}
 .flow .rush .w{transform:translateX(calc((1 - var(--on,0))*85vw)) skewX(calc((1 - var(--on,0))*-28deg))}
 .flow .drop .w{transform:translateY(calc((1 - var(--on,0))*-75vh)) rotate(calc((1 - var(--on,0))*var(--lean,5deg)))}
 .flow .drop .w:nth-child(even){--lean:-7deg}
@@ -53,7 +54,8 @@ nav{display:flex;gap:22px}
 .flow .shelf .stage{align-items:flex-start}
 .flow .shelf .line{position:relative;z-index:1;pointer-events:none}
 .flow .drops{position:absolute;inset:0;margin:0;display:block}
-.flow .item{position:absolute;left:0;top:0;width:calc(var(--w)*1vw);max-width:calc(var(--vh)*var(--cap)*(var(--r)));cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;visibility:hidden;will-change:transform}
+.flow .item{position:absolute;left:0;top:0;width:calc(var(--w)*1vw);max-width:calc(var(--vh)*var(--cap)*(var(--r)));cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;visibility:hidden;-webkit-touch-callout:none}
+.flow .near .item{will-change:transform}
 /* the sentence flips to white wherever something dark lands behind it */
 .flow .shelf .stage{background:var(--bg)}
 .flow .shelf .line{color:#fff;mix-blend-mode:difference}
@@ -81,7 +83,8 @@ nav{display:flex;gap:22px}
 .credit{font-weight:400;font-size:15px;margin-top:16px}
 .flow .spots .stage{align-items:flex-start}
 .flow .row{position:absolute;inset:0;margin:0;display:block;pointer-events:none}
-.flow .spot{position:absolute;left:0;top:0;aspect-ratio:auto;pointer-events:auto;visibility:hidden;will-change:transform}
+.flow .spot{position:absolute;left:0;top:0;aspect-ratio:auto;pointer-events:auto;visibility:hidden;-webkit-touch-callout:none}
+.flow .near .spot{will-change:transform}
 .flow .spot.top{z-index:2}
 .flow .spot.clear .dots{visibility:hidden}
 .flow .spot.clear .colour{-webkit-mask:none;mask:none}
@@ -91,3 +94,5 @@ nav{display:flex;gap:22px}
 .flow .spots .picking .now .w{opacity:1}
 .flow .credit{position:absolute;left:var(--pad);right:var(--pad);bottom:16px;margin:0;line-height:1.35;opacity:0}
 @media(max-width:760px){.flow .credit{font-size:12px;bottom:12px}}
+/* phones: the piles sit on the real bottom of the screen, even when the browser bar slides away */
+@supports(height:1dvh){@media(hover:none){.flow .shelf .stage{height:100dvh}}}

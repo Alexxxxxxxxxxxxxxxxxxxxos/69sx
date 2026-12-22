@@ -10,6 +10,8 @@ const mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
 /* photos retry by themselves if a phone drops the request */
 $$('.colour').forEach(i => { let n = 0; i.addEventListener('error', () => { if (n++ < 4) setTimeout(() => { const a = i.srcset, b = i.src; i.removeAttribute('srcset'); i.removeAttribute('src'); i.srcset = a; i.src = b; }, 600 * n); }); });
 
+addEventListener('load', () => { const q = $$('img[loading=lazy]'); const next = () => { const i = q.shift(); if (!i) return; const go = () => setTimeout(next, 30); if (i.complete && i.naturalWidth) return go(); i.addEventListener('load', go, { once: true }); i.addEventListener('error', go, { once: true }); i.loading = 'eager'; }; next(); next(); });
+
 /* ---------- words ---------- */
 function split(p) {
   const words = [];
@@ -106,7 +108,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.r
 function pile(s) { // build the box and the shapes for this screen size
   const M = Matter, W = s.stage.clientWidth, H = s.stage.clientHeight, wall = { isStatic: true, friction: .6, restitution: .2 };
   s.eng = M.Engine.create({ enableSleeping: true, positionIterations: 10, velocityIterations: 8 }); s.eng.gravity.y = 1.5; s.acc = 0; s.pw = W; s.ph = H;
-  M.Composite.add(s.eng.world, [M.Bodies.rectangle(W / 2, H + 190, W * 3, 400, wall), M.Bodies.rectangle(-200, 0, 400, H * 8, wall), M.Bodies.rectangle(W + 200, 0, 400, H * 8, wall)]);
+  s.floor = M.Bodies.rectangle(W / 2, H + 190, W * 3, 400, wall); M.Composite.add(s.eng.world, [s.floor, M.Bodies.rectangle(-200, 0, 400, H * 8, wall), M.Bodies.rectangle(W + 200, 0, 400, H * 8, wall)]);
   M.Events.on(s.eng, 'collisionStart', e => e.pairs.forEach(q => [q.bodyA, q.bodyB].forEach(b => { if (b.item) b.item.hit = true; })));
   const lanes = shuffle(s.items.map((_, i) => i)), when = s.el.matches('.drop') ? shuffle(s.items.map(o => o.at)) : s.items.map(o => o.at);
   s.items.forEach((o, i) => {
@@ -118,17 +120,18 @@ function pile(s) { // build the box and the shapes for this screen size
     o.b.item = o; o.c = c; o.when = when[i]; o.live = o.hit = false; o.dev = 0; o.hold = null; o.e.style.transformOrigin = `${c.x}px ${c.y}px`; o.e.style.visibility = 'hidden'; o.dv = null;
   });
 }
-function clear(s) { if (!s.eng) return; Matter.Engine.clear(s.eng); s.eng = null; s.items.forEach(o => { o.e.style.visibility = 'hidden'; o.hold = null; }); }
+function clear(s) { if (!s.eng) return; Matter.Engine.clear(s.eng); s.eng = null; s.items.forEach(o => { o.e.style.visibility = 'hidden'; o.m = null; o.hold = null; }); }
 function drop(s, p) {
   if (!window.Matter) return;
   if (p < .05) return clear(s); // scroll back up and they fall again, a new way
   if (!s.eng || s.pw !== s.stage.clientWidth || Math.abs(s.ph - s.stage.clientHeight) > 120) { clear(s); pile(s); }
+  const slip = s.stage.clientHeight - s.ph; if (slip) { const d = clamp(slip, -7, 7); s.ph += d; Matter.Body.translate(s.floor, { x: 0, y: d }); s.items.forEach(o => o.live && Matter.Sleeping.set(o.b, false)); }
   s.items.forEach(o => { if (!o.live && p > o.when - .12) { o.live = true; Matter.Composite.add(s.eng.world, o.b); } });
   s.acc = Math.min(s.acc + dt * 1000, 50); while (s.acc >= 1000 / 60) { Matter.Engine.update(s.eng, 1000 / 60); s.acc -= 1000 / 60; }
   s.items.forEach(o => {
     if (!o.live) return; const b = o.b;
     if (o.hit) o.dev = clamp(o.dev + dt / .9);
-    o.e.style.visibility = 'visible'; o.e.style.transform = `translate(${(b.position.x - o.c.x).toFixed(1)}px,${(b.position.y - o.c.y).toFixed(1)}px) rotate(${b.angle.toFixed(4)}rad)`;
+    const m = `translate(${(b.position.x - o.c.x).toFixed(1)}px,${(b.position.y - o.c.y).toFixed(1)}px) rotate(${b.angle.toFixed(4)}rad)`; if (o.m !== m) { o.m = m; o.e.style.transform = m; o.e.style.visibility = 'visible'; }
     set(o, 'dv', Math.round(ease(o.dev) * 16), v => { o.e.style.setProperty('--tile', TILES[v]); o.e.classList.toggle('clear', v === 16); });
   });
 }
@@ -172,7 +175,7 @@ function spots(s) {
   const list = $$('.spot', s.el).map((e, i) => {
     const o = { e, i, name: names[i], slot: slots[i], c: $('canvas', e), img: $('.colour', e), p: 0, v: 0, lift: 0, rx: 0, ry: 0, mx: 0, my: 0, flash: 0, landed: false, dev: 0, sprites: {} };
     o.slot.style.backgroundImage = `url(${$('.dots', e).src})`; e.style.setProperty('--tile', TILES[0]);
-    o.lights = (e.dataset.lights || '').split(' ').filter(Boolean).map(l => { const [x, y, c] = l.split(','); return { x: x / 999, y: y / 999, c, a: Math.random() * 6.3, f: rnd(1.2, 3.4) }; });
+    o.lights = (e.dataset.lights || '').split(' ').filter(Boolean).map(l => { const [x, y, c] = l.split(','); return { x: x / 999, y: y / 999, c, a: Math.random() * 6.3, f: rnd(1.2, 3.4) }; }).filter((_, k) => mouse || k % 5 < 3);
     if (!o.lights.length) { o.flags = new Image(); o.flags.src = 'photos/bond-flags.webp'; }
     const on = () => { s.over = i; }, off = () => { if (s.over === i) s.over = -1; };
     [e, o.name].forEach(t => {
@@ -194,7 +197,7 @@ function placeSpots(s, pad, small) { // whole photos, never cropped: a row on wi
   }
   s.spots.forEach((o, i) => {
     [o.x, o.y, o.w] = box[i]; o.y += s.rowTop; o.h = o.w / r[i]; o.e.style.width = o.w + 'px'; o.e.style.height = o.h + 'px';
-    const d = Math.min(2, devicePixelRatio || 1); o.c.width = Math.round(o.w * d); o.c.height = Math.round(o.h * d); o.k = d;
+    const d = Math.min(mouse ? 2 : 1.5, devicePixelRatio || 1); o.c.width = Math.round(o.w * d); o.c.height = Math.round(o.h * d); o.k = d;
   });
 }
 function aimSpots(s) { // where each photo sits in the sentence, and the moment its name has been read
@@ -202,7 +205,7 @@ function aimSpots(s) { // where each photo sits in the sentence, and the moment 
   s.spots.forEach(o => { const q = o.slot.getBoundingClientRect(); o.sx = q.left - b.left + q.width / 2; o.sy = q.top - b.top + q.height / 2; o.ss = q.width / o.w; o.at = (s.words.indexOf(o.slot) + 4) / (n + 4) * (s.read + .3) - .4; });
 }
 function hang(s, go) {
-  const now = performance.now() / 1000, busy = s.over >= 0 && s.spots[s.over].p > .9, paint = now - s.seenAt > .03; if (paint) s.seenAt = now;
+  const now = performance.now() / 1000, busy = s.over >= 0 && s.spots[s.over].p > .9, paint = now - s.seenAt > (mouse ? .03 : .012); if (paint) { s.seenAt = now; s.turn = ((s.turn || 0) + 1) % 3; }
   set(s, '_pick', busy ? s.over : -1, v => { s.line.classList.toggle('picking', v >= 0); s.spots.forEach(o => { o.name.classList.toggle('now', o.i === v); o.e.classList.toggle('top', o.i === v); }); });
   s.spots.forEach(o => {
     const to = ease(clamp((go - o.at) / .34)), n = 3, h = dt / n; for (let i = 0; i < n; i++) { o.v += ((to - o.p) * 95 - o.v * 12.5) * h; o.p += o.v * h; }
@@ -212,11 +215,11 @@ function hang(s, go) {
     o.lift += ((me ? 1 : 0) - o.lift) * e; o.rx += ((me && mouse ? -o.my * 22 : 0) - o.rx) * e; o.ry += ((me && mouse ? o.mx * 26 : 0) - o.ry) * e;
     o.dev += (((busy && !me) ? 0 : clamp((p - .45) / .5)) - o.dev) * (1 - Math.exp(-dt * 7));
     const side = o.i === 1 ? -1 : 1, x = mix(o.sx, o.x + o.w / 2, p) + arc * side * VW * .05, y = mix(o.sy, o.y + o.h / 2, p) - arc * VH * .07, z = Math.max(.02, mix(o.ss, 1, p) * (1 + o.lift * .07));
-    o.e.style.visibility = p < .004 && to === 0 ? 'hidden' : 'visible';
-    o.e.style.transform = `translate(${(x - o.w / 2).toFixed(1)}px,${(y - o.h / 2 - o.lift * 10).toFixed(1)}px) perspective(1100px) rotateX(${o.rx.toFixed(2)}deg) rotateY(${(o.ry + arc * side * 38).toFixed(2)}deg) rotate(${(arc * side * 11).toFixed(2)}deg) scale(${z.toFixed(4)})`;
+    set(o, 'vs', p < .004 && to === 0 ? 'hidden' : 'visible', v => { o.e.style.visibility = v; });
+    set(o, 'm', `translate(${(x - o.w / 2).toFixed(1)}px,${(y - o.h / 2 - o.lift * 10).toFixed(1)}px) perspective(1100px) rotateX(${o.rx.toFixed(2)}deg) rotateY(${(o.ry + arc * side * 38).toFixed(2)}deg) rotate(${(arc * side * 11).toFixed(2)}deg) scale(${z.toFixed(4)})`, v => { o.e.style.transform = v; });
     set(o, 'dv', Math.round(clamp(o.dev) * 16), v => { o.e.style.setProperty('--tile', TILES[v]); o.e.classList.toggle('clear', v === 16); });
     set(o, 'co', clamp((o.dev - .6) / .4).toFixed(2), v => { o.c.style.opacity = v; });
-    if (paint && o.dev > .55) (o.lights.length ? shine : blow)(o, now);
+    if (paint && o.dev > .55 && (mouse || s.turn === o.i)) (o.lights.length ? shine : blow)(o, now);
   });
   set(s, '_cr', clamp((s.spots[2].p - .8) / .2).toFixed(2), v => { const c = $('.credit', s.el); c.style.opacity = v; c.style.visibility = v > 0 ? 'visible' : 'hidden'; });
 }
@@ -278,7 +281,7 @@ function layout() {
   document.documentElement.classList.remove('fit');
 }
 const set = (o, k, v, f) => { if (o[k] !== v) { o[k] = v; f(v); } };
-let vel = 0, lastY = scrollY, root = document.documentElement, head = $('header');
+let vel = 0, lastY = scrollY, root = document.documentElement, head = $('header'), bar_ = $('meta[name=theme-color]');
 function frame() {
   const now = performance.now(); dt = Math.min(.033, (now - tick) / 1000); tick = now;
   const y = scrollY; vel += ((y - lastY) - vel) * .18; lastY = y; let tone = secs[0].tone, drew = false, bar = 1;
@@ -286,6 +289,7 @@ function frame() {
     const top = s.el.getBoundingClientRect().top, prev = secs[i - 1];
     if (prev && !prev.pic) tone = mix(tone, s.tone, ease(clamp((VH * .75 - top) / (VH * .5))));
     const seen = top < VH * 1.2 && top + s.el.offsetHeight > -VH * .2;
+    set(s, '_near', seen, v => s.el.classList.toggle('near', v));
     if (!s.beat) { if (seen) { const h = s.line.offsetHeight, t = s.line.getBoundingClientRect().top; light(s.words, (VH * .85 - t) / (h + VH * .12)); } return; }
     const go = -top / VH; let dive = 0;
     if (s.pic) { dive = clamp((go - s.read - .08) / DIVE); tone = mix(tone, secs[i + 1].tone, ease(clamp((dive - .36) / .3))); }
@@ -301,7 +305,7 @@ function frame() {
     const cx = mix(s.sx + s.sw / 2, s.x + s.w / 2, k), cy = mix(s.sy + s.sh / 2, s.y + s.h / 2, k), w = s.sw * z * grow, h = s.sh * z * grow;
     s.line.style.transformOrigin = `${s.ox}px ${s.oy}px`;
     s.line.style.transform = dive ? `translate(${cx - s.sx - s.sw / 2}px,${cy - s.sy - s.sh / 2}px) scale(${z})` : '';
-    s.line.style.opacity = 1 - clamp((t - .45) / .3); s.line.style.visibility = t > .76 ? 'hidden' : '';
+    s.line.style.opacity = 1 - clamp((t - (mouse ? .45 : .4)) / (mouse ? .3 : .25)); s.line.style.visibility = t > (mouse ? .76 : .66) ? 'hidden' : '';
     const co = clamp((dive - .9) / .1) * (1 - clamp(out * 4)); s.cap.style.opacity = co; s.cap.style.visibility = co ? '' : 'hidden';
     const dev = ease(clamp((dive - .3) / .6)) * (1 - ease(clamp(out / .5))), gone = clamp((out - .42) / .55);
     if (s.art) chart.draw(s.art, dive);
@@ -319,7 +323,7 @@ function frame() {
   if (water && !drew) water.clear();
   set(head, '_o', clamp(bar).toFixed(2), v => { head.style.opacity = v; head.style.visibility = v < .05 ? 'hidden' : ''; });
   const c = Math.round(255 * (1 - tone)), f = tone < .5 ? 0 : 255;
-  set(root, '_bg', c, v => root.style.setProperty('--bg', `rgb(${v},${v},${v})`)); set(root, '_ink', f, v => root.style.setProperty('--ink', v ? '#fff' : '#000'));
+  set(root, '_bg', c, v => root.style.setProperty('--bg', `rgb(${v},${v},${v})`)); set(root, '_bar', Math.round(tone * 6), v => { const g = Math.round(255 * (1 - v / 6)); bar_.content = `rgb(${g},${g},${g})`; }); set(root, '_ink', f, v => root.style.setProperty('--ink', v ? '#fff' : '#000'));
 }
 
 if (flow) {
@@ -342,7 +346,8 @@ function covers() {
     live = b.dataset.covers.split(' ').slice(0, 7).map((f, i) => { const im = new Image(); im.src = 'albums/' + f; im.alt = ''; box.prepend(im); return { im, x, y, s: .6, to: 1, i }; });
   }
   function close() { if (!now) return; now = null; line.classList.remove('picking'); $$('.now', line).forEach(w => w.classList.remove('now')); live.forEach(c => c.to = 0); old.push(...live); live = []; }
-  let old = [];
+  let old = [], ready = false;
+  new IntersectionObserver((e, ob) => { if (ready || !e.some(x => x.isIntersecting)) return; ready = true; ob.disconnect(); all.forEach(b => b.dataset.covers.split(' ').slice(0, 7).forEach(f => { new Image().src = 'albums/' + f; })); }, { rootMargin: '60% 0px' }).observe($('#music'));
   all.forEach(b => {
     b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && open(b, e.clientX, e.clientY));
     b.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX; ty = e.clientY; } });
