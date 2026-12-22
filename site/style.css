@@ -30,7 +30,8 @@ nav{display:flex;gap:22px}
 .flow .stage{position:sticky;top:0;height:calc(var(--vh)*100);overflow:hidden;display:flex;align-items:center;padding:var(--top) var(--pad) 32px}
 .flow .stage .line{width:100%}
 .flow .slot{display:inline-block;height:.84em;aspect-ratio:var(--r);vertical-align:-.1em;margin:0 .06em}
-.flow .pic{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;will-change:transform}
+.flow .pic{position:absolute;left:0;top:0;margin:0;transform-origin:0 0}
+.flow .near .pic:not(.small){will-change:transform}
 .flow .pic.gl{visibility:hidden}
 .flow .pic.fading{-webkit-mask:var(--rest) 0 0/calc(800%/var(--cols)) auto;mask:var(--rest) 0 0/calc(800%/var(--cols)) auto}
 .flow .colour{-webkit-mask:var(--tile) 0 0/calc(800%/var(--cols)) auto;mask:var(--tile) 0 0/calc(800%/var(--cols)) auto}
@@ -70,7 +71,7 @@ nav{display:flex;gap:22px}
 #music .line.picking .w.now{opacity:1}
 #fan{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
 #fan img{position:absolute;left:0;top:0;width:clamp(120px,15vw,230px);aspect-ratio:1;will-change:transform}
-@media(max-width:760px){.flow .pic{will-change:auto}nav{gap:18px}}
+@media(max-width:760px){nav{gap:18px}}
 
 /* selfridges yellow */
 .yellow{background:linear-gradient(transparent 14%,#ffd200 14% 88%,transparent 88%);color:#000}
@@ -89,7 +90,7 @@ nav{display:flex;gap:22px}
 .flow .spot.clear .dots{visibility:hidden}
 .flow .spot.clear .colour{-webkit-mask:none;mask:none}
 .flow .spots .slot{background-size:100% 100%;opacity:var(--on,0)}
-.flow .spots .w{transition:opacity .25s}
+.flow .spots .soft .w{transition:opacity .25s}
 .flow .spots .picking .w,.flow .spots .picking .slot{opacity:.16}
 .flow .spots .picking .now .w{opacity:1}
 .flow .credit{position:absolute;left:var(--pad);right:var(--pad);bottom:16px;margin:0;line-height:1.35;opacity:0}

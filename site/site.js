@@ -7,10 +7,13 @@ const ease = t => t * t * (3 - 2 * t);
 const flow = document.documentElement.classList.contains('flow');
 const mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
 
+let tick = performance.now(), dt = .016, easy = 0, slow = 0, count = 0; // easy: 0 full detail, 1 and 2 lighter
+function pace(ms) { if (ms > 120) return; slow += ms; if (++count < 50) return; const avg = slow / count; slow = count = 0; if (avg > 20.5 && easy < 2) { easy++; water?.size(); } }
+
 /* photos retry by themselves if a phone drops the request */
 $$('.colour').forEach(i => { let n = 0; i.addEventListener('error', () => { if (n++ < 4) setTimeout(() => { const a = i.srcset, b = i.src; i.removeAttribute('srcset'); i.removeAttribute('src'); i.srcset = a; i.src = b; }, 600 * n); }); });
 
-addEventListener('load', () => { const q = $$('img[loading=lazy]'); const next = () => { const i = q.shift(); if (!i) return; const go = () => setTimeout(next, 30); if (i.complete && i.naturalWidth) return go(); i.addEventListener('load', go, { once: true }); i.addEventListener('error', go, { once: true }); i.loading = 'eager'; }; next(); next(); });
+addEventListener('load', () => { const q = $$('img[loading=lazy]'); const next = () => { const i = q.shift(); if (!i) return; const go = () => setTimeout(next, 30); const got = () => { i.decode?.().catch(() => {}); go(); }; if (i.complete && i.naturalWidth) return got(); i.addEventListener('load', got, { once: true }); i.addEventListener('error', go, { once: true }); i.loading = 'eager'; }; next(); next(); });
 
 /* ---------- words ---------- */
 function split(p) {
@@ -75,39 +78,47 @@ const water = (() => {
   if (!sim.ok || !show.ok) return null;
   gl.bindVertexArray(gl.createVertexArray());
   const W = 320; let Hh = 200, A, B;
-  const tex = (min, mag) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mag); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+  let acc = 0; const tex = (min, mag) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mag); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   const buf = () => { const t = tex(gl.LINEAR, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, Hh, 0, gl.RGBA, gl.HALF_FLOAT, null); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f }; };
-  function size() { const d = Math.min(2, devicePixelRatio || 1); c.width = innerWidth * d; c.height = innerHeight * d; Hh = Math.round(W * innerHeight / innerWidth); A = buf(); B = buf(); }
+  function size() {
+    const d = Math.min(2, devicePixelRatio || 1, Math.sqrt([5.2e6, 2.2e6, 1.1e6][easy] / (innerWidth * innerHeight))); c.width = Math.round(innerWidth * d); c.height = Math.round(innerHeight * d);
+    const n = Math.round(W * innerHeight / innerWidth); if (A && n === Hh) return; [A, B].forEach(o => { if (o) { gl.deleteTexture(o.t); gl.deleteFramebuffer(o.f); } }); Hh = n; A = buf(); B = buf();
+  }
   size(); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) return null;
   document.body.append(c); addEventListener('resize', size);
-  const api = { dead: false, drops: [], blank: true };
+  const api = { size, dead: false, drops: [], blank: true };
   c.addEventListener('webglcontextlost', () => { api.dead = true; c.remove(); });
   let lx = 0, ly = 0;
   addEventListener('pointermove', e => { const s = Math.hypot(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY; if (s < 200) api.drops.push([lx / innerWidth, 1 - ly / innerHeight, Math.min(.16, .02 + s * .0045), .028]); if (api.drops.length > 6) api.drops.shift(); });
   addEventListener('pointerdown', e => api.drops.push([e.clientX / innerWidth, 1 - e.clientY / innerHeight, .9, .05]));
+  api.ready = async s => { // decoded and uploaded in a quiet moment, before the dive starts
+    s.tex = null; try {
+      await Promise.all([s.img.decode(), s.dots.decode()]); const m = await createImageBitmap(s.img), k = await createImageBitmap(s.dots); await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 400 }));
+      if (!api.dead) s.tex = api.load(m, k); m.close(); k.close();
+    } catch (e) { s.tex = undefined; s.tries = (s.tries || 0) + 1; }
+  };
   api.load = (img, dots) => {
     const a = tex(gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
-    const b = tex(gl.NEAREST, gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dots); return { a, b, grid: [dots.naturalWidth, dots.naturalHeight] };
+    const b = tex(gl.NEAREST, gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dots); return { a, b, grid: [dots.naturalWidth || dots.width, dots.naturalHeight || dots.height] };
   };
   api.clear = () => { if (api.blank) return; api.blank = true; c.style.visibility = 'hidden'; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); };
   api.draw = (t, rect, dev, gone, bend) => {
     if (api.blank) c.style.visibility = 'visible'; api.blank = false; gl.useProgram(sim.p); gl.viewport(0, 0, W, Hh); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(sim.u.t, 0); gl.uniform2f(sim.u.px, 1 / W, 1 / Hh); gl.uniform1f(sim.u.asp, W / Hh);
-    for (let i = 0; i < 2; i++) { const d = api.drops.shift() || [0, 0, 0, 1]; gl.uniform4f(sim.u.drop, ...d); gl.bindFramebuffer(gl.FRAMEBUFFER, B.f); gl.bindTexture(gl.TEXTURE_2D, A.t); gl.drawArrays(gl.TRIANGLES, 0, 3); [A, B] = [B, A]; }
+    acc = Math.min(acc + dt * 120, 4); for (; acc >= .99; acc--) { const d = api.drops.shift() || [0, 0, 0, 1]; gl.uniform4f(sim.u.drop, ...d); gl.bindFramebuffer(gl.FRAMEBUFFER, B.f); gl.bindTexture(gl.TEXTURE_2D, A.t); gl.drawArrays(gl.TRIANGLES, 0, 3); [A, B] = [B, A]; }
     const d = c.width / innerWidth; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, c.width, c.height); gl.useProgram(show.p); const u = show.u;
     [[t.a, u.img], [t.b, u.dots], [A.t, u.wat]].forEach(([x, l], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(l, i); });
-    gl.uniform2f(u.size, c.width, c.height); gl.uniform2f(u.px, 1 / W, 1 / Hh); gl.uniform2f(u.grid, ...t.grid); gl.uniform4f(u.rect, ...rect.map(v => v * d)); gl.uniform1f(u.dev, dev); gl.uniform1f(u.gone, gone); gl.uniform1f(u.bend, bend * d);
+    gl.uniform2f(u.size, c.width, c.height); gl.uniform2f(u.px, 1 / W, 1 / Hh); gl.uniform2f(u.grid, ...t.grid); gl.uniform4f(u.rect, rect[0] * d, rect[1] * d, rect[2] * d, rect[3] * d); gl.uniform1f(u.dev, dev); gl.uniform1f(u.gone, gone); gl.uniform1f(u.bend, bend * d);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   return api;
 })();
 
 /* ---------- things that drop in: real bodies that tumble and pile up, differently every time ---------- */
-let tick = performance.now(), dt = .016;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function pile(s) { // build the box and the shapes for this screen size
-  const M = Matter, W = s.stage.clientWidth, H = s.stage.clientHeight, wall = { isStatic: true, friction: .6, restitution: .2 };
-  s.eng = M.Engine.create({ enableSleeping: true, positionIterations: 10, velocityIterations: 8 }); s.eng.gravity.y = 1.5; s.acc = 0; s.pw = W; s.ph = H;
+  const M = Matter, W = s.cw, H = s.ch, wall = { isStatic: true, friction: .6, restitution: .2 };
+  s.eng = M.Engine.create({ enableSleeping: true, positionIterations: mouse ? 10 : 6, velocityIterations: mouse ? 8 : 5 }); s.eng.gravity.y = 1.5; s.acc = 0; s.pw = W; s.ph = H;
   s.floor = M.Bodies.rectangle(W / 2, H + 190, W * 3, 400, wall); M.Composite.add(s.eng.world, [s.floor, M.Bodies.rectangle(-200, 0, 400, H * 8, wall), M.Bodies.rectangle(W + 200, 0, 400, H * 8, wall)]);
   M.Events.on(s.eng, 'collisionStart', e => e.pairs.forEach(q => [q.bodyA, q.bodyB].forEach(b => { if (b.item) b.item.hit = true; })));
   const lanes = shuffle(s.items.map((_, i) => i)), when = s.el.matches('.drop') ? shuffle(s.items.map(o => o.at)) : s.items.map(o => o.at);
@@ -124,8 +135,8 @@ function clear(s) { if (!s.eng) return; Matter.Engine.clear(s.eng); s.eng = null
 function drop(s, p) {
   if (!window.Matter) return;
   if (p < .05) return clear(s); // scroll back up and they fall again, a new way
-  if (!s.eng || s.pw !== s.stage.clientWidth || Math.abs(s.ph - s.stage.clientHeight) > 120) { clear(s); pile(s); }
-  const slip = s.stage.clientHeight - s.ph; if (slip) { const d = clamp(slip, -7, 7); s.ph += d; Matter.Body.translate(s.floor, { x: 0, y: d }); s.items.forEach(o => o.live && Matter.Sleeping.set(o.b, false)); }
+  if (!s.eng || s.pw !== s.cw || Math.abs(s.ph - s.ch) > 120) { clear(s); pile(s); }
+  const slip = s.ch - s.ph; if (slip) { const d = clamp(slip, -7, 7); s.ph += d; Matter.Body.translate(s.floor, { x: 0, y: d }); s.items.forEach(o => o.live && Matter.Sleeping.set(o.b, false)); }
   s.items.forEach(o => { if (!o.live && p > o.when - .12) { o.live = true; Matter.Composite.add(s.eng.world, o.b); } });
   s.acc = Math.min(s.acc + dt * 1000, 50); while (s.acc >= 1000 / 60) { Matter.Engine.update(s.eng, 1000 / 60); s.acc -= 1000 / 60; }
   s.items.forEach(o => {
@@ -151,6 +162,7 @@ function wire(o, s) {
 const chart = (() => {
   let last = 0, mx = -1, my = 0, pull = 0; const W = 320, H = 200, g = {};
   const b2 = (x, y) => (x / 2 + y * y * .75) % 1, b8 = (x, y) => b2(x >> 2, y >> 2) * .0625 + b2(x >> 1, y >> 1) * .25 + b2(x, y) + .008;
+  const cut = new Float32Array(64).map((_, i) => b8(i & 7, i >> 3) * 2);
   const h = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
   const n1 = x => { const i = Math.floor(x), f = x - i; return mix(h(i), h(i + 1), f * f * (3 - 2 * f)); };
   const walk = x => n1(x * .011) * .55 + n1(x * .037 + 50) * .26 + n1(x * .12 + 90) * .13 + h(Math.floor(x / 2)) * .06;
@@ -162,7 +174,7 @@ const chart = (() => {
     const t = Math.floor(now / 45); let py = null;
     for (let x = 0; x < W; x++) {
       let y = H * .9 - walk(x + t) * H * .78; y += (my - y) * pull * .75 * Math.exp(-(((x - mx) / 34) ** 2)); y = clamp(Math.round(y), 2, H - 3);
-      for (let j = y; j < H; j++) if ((1 - (j - y) / (H * .62)) * .5 > b8(x, j)) d[j * W + x] = 0xff000000;
+      for (let j = y, a = 1, q = 1 / (H * .62), e = Math.min(H, y + H * .62), m = x & 7; j < e; j++, a -= q) if (a > cut[(j & 7) << 3 | m]) d[j * W + x] = 0xff000000;
       const a = py === null ? y : Math.min(py, y), b = py === null ? y : Math.max(py, y); for (let j = a - 1; j <= b + 1; j++) if (j >= 0 && j < H) d[j * W + x] = 0xff000000; py = y;
     }
     g.x.putImageData(g.i, 0, 0);
@@ -205,8 +217,8 @@ function aimSpots(s) { // where each photo sits in the sentence, and the moment 
   s.spots.forEach(o => { const q = o.slot.getBoundingClientRect(); o.sx = q.left - b.left + q.width / 2; o.sy = q.top - b.top + q.height / 2; o.ss = q.width / o.w; o.at = (s.words.indexOf(o.slot) + 4) / (n + 4) * (s.read + .3) - .4; });
 }
 function hang(s, go) {
-  const now = performance.now() / 1000, busy = s.over >= 0 && s.spots[s.over].p > .9, paint = now - s.seenAt > (mouse ? .03 : .012); if (paint) { s.seenAt = now; s.turn = ((s.turn || 0) + 1) % 3; }
-  set(s, '_pick', busy ? s.over : -1, v => { s.line.classList.toggle('picking', v >= 0); s.spots.forEach(o => { o.name.classList.toggle('now', o.i === v); o.e.classList.toggle('top', o.i === v); }); });
+  const now = performance.now() / 1000, busy = s.over >= 0 && s.spots[s.over].p > .9, paint = now - s.seenAt > (mouse ? [.03, .045, .06][easy] : [.015, .03, .045][easy]); if (paint) { s.seenAt = now; s.turn = ((s.turn || 0) + 1) % 3; }
+  set(s, '_pick', busy ? s.over : -1, v => { s.line.classList.add('soft'); clearTimeout(s.soft); if (v < 0) s.soft = setTimeout(() => s.line.classList.remove('soft'), 350); s.line.classList.toggle('picking', v >= 0); s.spots.forEach(o => { o.name.classList.toggle('now', o.i === v); o.e.classList.toggle('top', o.i === v); }); });
   s.spots.forEach(o => {
     const to = ease(clamp((go - o.at) / .34)), n = 3, h = dt / n; for (let i = 0; i < n; i++) { o.v += ((to - o.p) * 95 - o.v * 12.5) * h; o.p += o.v * h; }
     const p = o.p, q = clamp(p), arc = Math.sin(q * Math.PI), me = busy && s.over === o.i;
@@ -219,7 +231,7 @@ function hang(s, go) {
     set(o, 'm', `translate(${(x - o.w / 2).toFixed(1)}px,${(y - o.h / 2 - o.lift * 10).toFixed(1)}px) perspective(1100px) rotateX(${o.rx.toFixed(2)}deg) rotateY(${(o.ry + arc * side * 38).toFixed(2)}deg) rotate(${(arc * side * 11).toFixed(2)}deg) scale(${z.toFixed(4)})`, v => { o.e.style.transform = v; });
     set(o, 'dv', Math.round(clamp(o.dev) * 16), v => { o.e.style.setProperty('--tile', TILES[v]); o.e.classList.toggle('clear', v === 16); });
     set(o, 'co', clamp((o.dev - .6) / .4).toFixed(2), v => { o.c.style.opacity = v; });
-    if (paint && o.dev > .55 && (mouse || s.turn === o.i)) (o.lights.length ? shine : blow)(o, now);
+    if (paint && o.dev > .55 && ((mouse && !easy) || s.turn === o.i)) (o.lights.length ? shine : blow)(o, now);
   });
   set(s, '_cr', clamp((s.spots[2].p - .8) / .2).toFixed(2), v => { const c = $('.credit', s.el); c.style.opacity = v; c.style.visibility = v > 0 ? 'visible' : 'hidden'; });
 }
@@ -229,7 +241,7 @@ function glow(o, c) { // one soft bulb, drawn once per colour
 }
 function shine(o, t) { // selfridges twinkles, harrods' bulbs chase along the building
   const g = o.g = o.g || o.c.getContext('2d'), W = o.c.width, H = o.c.height, chase = o.e.dataset.name === 'harrods'; g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
-  o.lights.forEach(l => {
+  o.lights.forEach((l, i) => { if (easy > 1 && i & 1) return;
     const b = chase ? Math.pow(Math.max(0, Math.sin(t * 2.6 - l.x * 11 - l.y * 5)), 5) : Math.pow(.5 + .5 * Math.sin(t * l.f + l.a), 6), a = clamp(b * .95 + o.flash * 1.1 + o.lift * .25); if (a < .03) return;
     const z = o.h * (chase ? .05 : .055) * (.55 + a * .75); g.globalAlpha = a; g.drawImage(glow(o, l.c), l.x * W - z * o.k / 2, l.y * H - z * o.k / 2, z * o.k, z * o.k);
   }); g.globalAlpha = 1;
@@ -239,7 +251,7 @@ function blow(o, t) { // bond street: the flags catch the wind, the crossing bea
   const f = o.flags; if (!f.complete || !f.naturalWidth) return; const g = o.g = o.g || o.c.getContext('2d'), W = o.c.width, H = o.c.height, k = W / 1400; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, H);
   FLAGS.forEach(([x, y, w, h, a, amp]) => {
     const u = cloth.getContext('2d'); cloth.width = w + 60; cloth.height = h; const wind = amp * (.65 + .35 * Math.sin(t * .7) + o.lift * .5);
-    for (let j = 0; j < h; j += 2) { const d = Math.pow(j / h, 1.2), w1 = Math.sin(j * .021 - t * 3.1), dx = wind * d * (w1 + .45 * Math.sin(j * .047 - t * 4.7) - .5); u.globalCompositeOperation = 'source-over'; u.drawImage(f, a + w, j, w, 2, 30 + dx, j, w, 2); u.globalCompositeOperation = 'source-atop'; const s = Math.cos(j * .021 - t * 3.1) * d; u.fillStyle = s > 0 ? `rgba(255,255,255,${s * .2})` : `rgba(0,20,40,${-s * .28})`; u.fillRect(0, j, w + 60, 2); }
+    const n = mouse && !easy ? 3 : 5; for (let j = 0; j < h; j += n) { const d = Math.pow(j / h, 1.2), w1 = Math.sin(j * .021 - t * 3.1), dx = wind * d * (w1 + .45 * Math.sin(j * .047 - t * 4.7) - .5); u.globalCompositeOperation = 'source-over'; u.drawImage(f, a + w, j, w, n, 30 + dx, j, w, n); u.globalCompositeOperation = 'source-atop'; const s = Math.cos(j * .021 - t * 3.1) * d; u.fillStyle = s > 0 ? `rgba(255,255,255,${s * .2})` : `rgba(0,20,40,${-s * .28})`; u.fillRect(0, j, w + 60, n); }
     g.drawImage(f, a, 0, w, h, x * k, y * k, w * k, h * k); g.drawImage(cloth, (x - 30) * k, y * k, (w + 60) * k, h * k);
   });
   const b = clamp(Math.sin(t * 4.6) * 3 + .5), z = 120 * k; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(b * .9, o.flash); g.drawImage(glow(o, 'fc4'), 368 * k - z / 2, 652 * k - z / 2, z, z);
@@ -248,7 +260,7 @@ function blow(o, t) { // bond street: the flags catch the wind, the crossing bea
 /* ---------- scenes ---------- */
 const DIVE = 1.25, HOLD = .55, OUT = .75; // in screens of scrolling
 const secs = $$('main>section').map(el => {
-  const line = $('.line', el), s = { el, line, words: flow ? split(line) : [], tone: +el.dataset.tone, beat: el.matches('.beat'), pic: $('.pic', el), slot: $('.slot', el), cap: $('.cap', el), stage: $('.stage', el), items: $$('.item', el).map(e => ({ e, at: +e.dataset.at })), p: null };
+  const line = $('.line', el), s = { el, line, words: flow ? split(line) : [], tone: +el.dataset.tone, beat: el.matches('.beat'), pic: $('.pic', el), slot: $('.slot', el), cap: $('.cap', el), stage: $('.stage', el), items: $$('.item', el).map(e => ({ e, at: +e.dataset.at })), p: null, falls: el.matches('.drop'), quick: el.matches('.rush,.drop') };
   if (flow && el.matches('.spots')) s.spots = spots(s);
   if (s.pic) { s.img = $('.colour', s.pic); s.dots = $('.dots', s.pic); s.art = $('canvas', s.pic); }
   return s;
@@ -265,7 +277,7 @@ function layout() {
     if (!s.beat) lo = hi = small ? VW * .115 : VW * .068;
     for (let i = 0; i < 9 && hi > lo; i++) { const m = (lo + hi) / 2; L.style.fontSize = m + 'px'; if (L.offsetHeight > room || L.scrollWidth > L.clientWidth + 1) hi = m; else lo = m; }
     L.style.fontSize = Math.floor(lo) + 'px';
-    if (!s.beat) return;
+    if (!s.beat) { s.lh = L.offsetHeight; return; }
     s.read = s.spots ? 1.7 : Math.max(.7, s.words.length * .034);
     s.run = s.read + (s.pic ? DIVE + HOLD + OUT : s.items.length ? .8 : s.spots ? 1.15 : .45);
     if (s.spots) aimSpots(s);
@@ -275,47 +287,49 @@ function layout() {
       const r = s.art ? 1.6 : s.img.getAttribute('width') / s.img.getAttribute('height'), mw = small ? VW : VW - pad * 2, mh = VH - 60 - 44;
       s.w = Math.min(mw, mh * r); s.h = s.w / r; s.x = (VW - s.w) / 2; s.y = 60 + (mh - s.h) / 2;
       s.pic.style.width = s.w + 'px'; s.pic.style.height = s.h + 'px';
-      const lr = L.getBoundingClientRect(); s.ox = q.left + q.width / 2 - lr.left; s.oy = q.top + q.height / 2 - lr.top;
+      const lr = L.getBoundingClientRect(); s.ox = q.left + q.width / 2 - lr.left; s.oy = q.top + q.height / 2 - lr.top; L.style.transformOrigin = `${s.ox}px ${s.oy}px`; s.lt = null;
     }
   });
-  document.documentElement.classList.remove('fit');
+  document.documentElement.classList.remove('fit'); measure();
 }
+function measure() { const y = scrollY; secs.forEach(s => { const r = s.el.getBoundingClientRect(); s.top = r.top + y; s.tall = r.height; if (!s.beat) s.lineTop = s.line.getBoundingClientRect().top + y; if (s.items.length && s.stage) { s.cw = s.stage.clientWidth; s.ch = s.stage.clientHeight; } }); }
+if (flow && window.ResizeObserver) { const o = new ResizeObserver(measure); o.observe($('main')); secs.forEach(s => { if (s.items.length) o.observe(s.stage); }); }
 const set = (o, k, v, f) => { if (o[k] !== v) { o[k] = v; f(v); } };
 let vel = 0, lastY = scrollY, root = document.documentElement, head = $('header'), bar_ = $('meta[name=theme-color]');
 function frame() {
   const now = performance.now(); dt = Math.min(.033, (now - tick) / 1000); tick = now;
-  const y = scrollY; vel += ((y - lastY) - vel) * .18; lastY = y; let tone = secs[0].tone, drew = false, bar = 1;
+  const y = scrollY; vel += ((y - lastY) * .0167 / Math.max(dt, .004) - vel) * (1 - Math.exp(-dt * 12)); lastY = y; let tone = secs[0].tone, drew = false, bar = 1;
   secs.forEach((s, i) => {
-    const top = s.el.getBoundingClientRect().top, prev = secs[i - 1];
+    const top = s.top - y, prev = secs[i - 1];
     if (prev && !prev.pic) tone = mix(tone, s.tone, ease(clamp((VH * .75 - top) / (VH * .5))));
-    const seen = top < VH * 1.2 && top + s.el.offsetHeight > -VH * .2;
+    const seen = top < VH * 1.2 && top + s.tall > -VH * .2;
     set(s, '_near', seen, v => s.el.classList.toggle('near', v));
-    if (!s.beat) { if (seen) { const h = s.line.offsetHeight, t = s.line.getBoundingClientRect().top; light(s.words, (VH * .85 - t) / (h + VH * .12)); } return; }
+    if (!s.beat) { if (seen) { light(s.words, (VH * .85 - s.lineTop + y) / (s.lh + VH * .12)); } return; }
     const go = -top / VH; let dive = 0;
     if (s.pic) { dive = clamp((go - s.read - .08) / DIVE); tone = mix(tone, secs[i + 1].tone, ease(clamp((dive - .36) / .3))); }
     if (!seen && s.items.length) clear(s);
     if (!seen) { if (s.pic) set(s, 'gl', false, v => s.pic.classList.toggle('gl', v)); return; }
-    light(s.words, s.el.matches('.rush,.drop') ? (go + .1) / (s.read + .05) : i ? (go + .4) / (s.read + .3) : mix(.2, 1, clamp(go / (s.read - .05))) * (s.born || 0));
-    if (s.items.length) drop(s, s.el.matches('.drop') ? (go + .1) / (s.read + .05) : (go + .4) / (s.read + .3));
+    light(s.words, s.quick ? (go + .1) / (s.read + .05) : i ? (go + .4) / (s.read + .3) : mix(.2, 1, clamp(go / (s.read - .05))) * (s.born || 0));
+    if (s.items.length) drop(s, s.falls ? (go + .1) / (s.read + .05) : (go + .4) / (s.read + .3));
     if (s.spots) hang(s, go);
     if (!s.pic) return;
     bar = Math.min(bar, 1 - clamp(dive * 9) + clamp((dive - .8) / .15));
     const t = ease(dive), Z = s.h / s.sh, z = Math.exp(Math.log(Z) * t), out = clamp((go - s.read - DIVE - HOLD) / OUT);
     const k = (1 - 1 / z) / (1 - 1 / Z), grow = 1 + out * .06;
     const cx = mix(s.sx + s.sw / 2, s.x + s.w / 2, k), cy = mix(s.sy + s.sh / 2, s.y + s.h / 2, k), w = s.sw * z * grow, h = s.sh * z * grow;
-    s.line.style.transformOrigin = `${s.ox}px ${s.oy}px`;
-    s.line.style.transform = dive ? `translate(${cx - s.sx - s.sw / 2}px,${cy - s.sy - s.sh / 2}px) scale(${z})` : '';
-    s.line.style.opacity = 1 - clamp((t - (mouse ? .45 : .4)) / (mouse ? .3 : .25)); s.line.style.visibility = t > (mouse ? .76 : .66) ? 'hidden' : '';
-    const co = clamp((dive - .9) / .1) * (1 - clamp(out * 4)); s.cap.style.opacity = co; s.cap.style.visibility = co ? '' : 'hidden';
+    if (t < .8 || s.lt === null) set(s, 'lt', dive ? `translate(${(cx - s.sx - s.sw / 2).toFixed(2)}px,${(cy - s.sy - s.sh / 2).toFixed(2)}px) scale(${z.toFixed(4)})` : '', v => { s.line.style.transform = v; });
+    set(s, 'lo', (1 - clamp((t - (mouse ? .45 : .4)) / (mouse ? .3 : .25))).toFixed(3), v => { s.line.style.opacity = v; s.line.style.visibility = +v ? '' : 'hidden'; });
+    const co = clamp((dive - .9) / .1) * (1 - clamp(out * 4)); set(s, 'co', co.toFixed(2), v => { s.cap.style.opacity = v; s.cap.style.visibility = +v ? '' : 'hidden'; });
     const dev = ease(clamp((dive - .3) / .6)) * (1 - ease(clamp(out / .5))), gone = clamp((out - .42) / .55);
     if (s.art) chart.draw(s.art, dive);
-    const wet = !s.art && water && !water.dead && !drew && dive > .3 && out < 1 && s.img.complete && s.img.naturalWidth;
+    if (!s.art && water && !water.dead && s.tex === undefined && (s.tries || 0) < 3 && s.img.complete && s.img.naturalWidth) water.ready(s);
+    const wet = s.tex && !water.dead && !drew && dive > .3 && out < 1;
     let ok = false;
-    if (wet && s.tex !== 0) { try { s.tex = s.tex || water.load(s.img, s.dots); water.draw(s.tex, [cx - w / 2, cy - h / 2 + top + Math.max(0, go) * VH - (go > s.run ? (go - s.run) * VH : 0), w, h], dev, gone, clamp(vel * .55, -46, 46)); ok = drew = true; } catch (e) { s.tex = 0; } }
+    if (wet) { try { water.draw(s.tex, [cx - w / 2, cy - h / 2 + top + Math.max(0, go) * VH - (go > s.run ? (go - s.run) * VH : 0), w, h], dev, gone, clamp(vel * .55, -46, 46)); ok = drew = true; } catch (e) { s.tex = 0; } }
     set(s, 'gl', ok, v => s.pic.classList.toggle('gl', v));
     if (ok) return;
-    s.pic.style.transform = `translate(${cx - w / 2}px,${cy - h / 2}px) scale(${w / s.w})`;
-    s.pic.style.opacity = i || s.born ? mix(.35, 1, clamp(s.slot._v || 0)) * (s.born ?? 1) : 0;
+    set(s, 'pt', `translate(${(cx - w / 2).toFixed(2)}px,${(cy - h / 2).toFixed(2)}px) scale(${(w / s.w).toFixed(5)})`, v => { s.pic.style.transform = v; });
+    set(s, 'po', (i || s.born ? mix(.35, 1, clamp(s.slot._v || 0)) * (s.born ?? 1) : 0).toFixed(3), v => { s.pic.style.opacity = v; });
     set(s, 'sm', z < 3.2, v => s.pic.classList.toggle('small', v));
     if (!s.art) set(s, 'dv', Math.round(dev * 16), v => { s.pic.style.setProperty('--tile', TILES[v]); s.pic.classList.toggle('clear', v === 16); });
     set(s, 'gn', Math.round(gone * 16), v => { s.pic.style.setProperty('--rest', REST[v]); s.pic.classList.toggle('fading', v > 0); });
@@ -323,13 +337,15 @@ function frame() {
   if (water && !drew) water.clear();
   set(head, '_o', clamp(bar).toFixed(2), v => { head.style.opacity = v; head.style.visibility = v < .05 ? 'hidden' : ''; });
   const c = Math.round(255 * (1 - tone)), f = tone < .5 ? 0 : 255;
-  set(root, '_bg', c, v => root.style.setProperty('--bg', `rgb(${v},${v},${v})`)); set(root, '_bar', Math.round(tone * 6), v => { const g = Math.round(255 * (1 - v / 6)); bar_.content = `rgb(${g},${g},${g})`; }); set(root, '_ink', f, v => root.style.setProperty('--ink', v ? '#fff' : '#000'));
+set(root, '_bg', c, v => { root.style.backgroundColor = `rgb(${v},${v},${v})`; }); const ink = f ? '#fff' : '#000'; set(head, '_ink', ink, v => { head.style.color = v; });
+  secs.forEach(s => { if (!s._near) return; set(s, '_ink', ink, v => { s.el.style.color = v; }); if (s.items.length) set(s, '_sb', c, v => { s.stage.style.backgroundColor = `rgb(${v},${v},${v})`; }); });
+  set(root, '_bar', Math.round(tone * 6), v => { const g = Math.round(255 * (1 - v / 6)); bar_.content = `rgb(${g},${g},${g})`; });
 }
 
 if (flow) {
   const lenis = window.Lenis && mouse ? new Lenis({ lerp: .085, wheelMultiplier: .95, anchors: true }) : null;
   const born = performance.now();
-  const loop = now => { lenis?.raf(now); secs[0].born = ease(clamp((now - born - 150) / 1100)); frame(); fan.step(); requestAnimationFrame(loop); };
+  let was = 0; const loop = now => { if (was) pace(now - was); was = now; lenis?.raf(now); secs[0].born = ease(clamp((now - born - 150) / 1100)); frame(); fan.step(); requestAnimationFrame(loop); };
   const fan = covers();
   layout(); requestAnimationFrame(loop);
   let w = innerWidth, h = innerHeight; const again = () => { layout(); lenis?.resize(); };
@@ -360,9 +376,9 @@ function covers() {
   return { step() {
     if (!live.length && !old.length) return;
     [...live, ...old].forEach(c => {
-      const S = c.im.offsetWidth, gap = S * .46, n = live.length || 1, side = tx > innerWidth * .55 ? -1 : 1, e = flow ? .2 / (1 + c.i * .32) : 1;
+      const S = c.im.offsetWidth, gap = S * .46, n = live.length || 1, side = tx > innerWidth * .55 ? -1 : 1, e = flow ? 1 - Math.exp(-dt * 13.4 / (1 + c.i * .32)) : 1;
       if (c.to) { c.x += (tx + side * (S * .72 + c.i * gap) - c.x) * e; const low = ty + S * .82, y = low + S * .5 > innerHeight ? ty - S * .72 : low; c.y += ((mouse ? y : ty) - c.y) * e; }
-      c.s += (c.to - c.s) * (flow ? .2 : 1); c.im.style.transform = `translate(${c.x - S / 2}px,${c.y - S / 2}px) scale(${c.s})`; c.im.style.opacity = clamp(c.s * 1.6 - .5);
+      c.s += (c.to - c.s) * (flow ? 1 - Math.exp(-dt * 13.4) : 1); c.im.style.transform = `translate(${c.x - S / 2}px,${c.y - S / 2}px) scale(${c.s})`; c.im.style.opacity = clamp(c.s * 1.6 - .5);
     });
     old = old.filter(c => { if (c.s < .32) { c.im.remove(); return false; } return true; });
   } };
