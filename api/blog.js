@@ -120,7 +120,7 @@ async function api(request, what, url) {
     if (what === 'unpublish') { Object.assign(p, { live: null, changed: false, rev: p.rev + 1 }); await store(p, f.etag); await refresh(); return json(told(p)); }
     await changeIndex(posts => posts.filter(x => x.id !== p.id));
     const pics = [p.draft, p.live].filter(Boolean).flatMap(v => [...images(v.body), ...(v.cover ? [v.cover] : [])]).filter(i => i.src.startsWith(`/blog/img/${p.id}-`));
-    await remove([...new Set([file(p.id), ...pics.flatMap(sizedPaths)])]); await refresh(); return json({ gone: true });
+    await remove([...new Set([file(p.id), ...pics.flatMap(sizedPaths)])]); await refresh('photos-' + p.id); return json({ gone: true });
   }
   return fail(404, 'nothing here.');
 }
@@ -128,7 +128,7 @@ async function api(request, what, url) {
 async function photo(name) {
   const src = '/blog/img/' + name, kind = isImage(src) && kinds.find(k => name.endsWith('.' + k[0])), r = kind && await read('blog/img/' + name);
   if (!r) return new Response('not here', { status: 404, headers: { 'cache-control': 'no-store' } });
-  return new Response(r.bytes, { headers: { 'content-type': kind[1], 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" } });
+  return new Response(r.bytes, { headers: { 'content-type': kind[1], 'cache-control': 'public, max-age=31536000, immutable', 'vercel-cache-tag': 'photos-' + name.split('-')[0], 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" } });
 }
 
 async function pages(slug) {

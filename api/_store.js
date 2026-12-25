@@ -42,7 +42,7 @@ export async function readJson(path) {
 export const writeJson = (path, value, etag) => write(path, JSON.stringify(value), { etag });
 
 // clear the public pages from the cdn. a plain invalidate would keep serving the old copy once more, even for a deleted post
-export async function refresh() {
+export async function refresh(...tags) {
   if (local) return;
-  try { const { dangerouslyDeleteByTag } = await import('@vercel/functions'); await dangerouslyDeleteByTag('blog'); } catch (e) { console.error('refresh failed', e?.message); }
+  try { const { dangerouslyDeleteByTag } = await import('@vercel/functions'); await dangerouslyDeleteByTag(['blog', ...tags]); } catch (e) { console.error('refresh failed', e?.message); }
 }
