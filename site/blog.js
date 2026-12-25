@@ -1,3 +1,10 @@
+// count visits with vercel's cookieless analytics. signing in on /write marks a browser as alex's, and it isn't counted
+(() => {
+  try { if (localStorage.getItem('not-a-visitor')) return; } catch {}
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  const s = document.createElement('script'); s.src = '/_vercel/insights/script.js'; s.defer = true; document.head.append(s);
+})();
+
 // big lines fill in as you read down to them, like the front page
 (() => {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;

@@ -44,6 +44,7 @@ const top = (left, ...right) => el('header', {}, el('div', { className: 'side' }
 
 async function shelf() {
   document.title = 'write, alex gjinji';
+  try { localStorage.setItem('not-a-visitor', '1'); } catch {}
   const { posts } = await get('posts'), known = new Set(posts.map(p => p.id));
   // anything written offline that never reached the site
   const strays = mine.all().filter(id => !known.has(id)).map(id => ({ id, v: mine.get(id) })).filter(x => x.v?.dirty && !x.v.rev && (x.v.draft.title || x.v.draft.body?.content?.length)).map(x => ({ id: x.id, title: x.v.draft.title, updatedAt: new Date(x.v.at).toISOString(), stray: true }));
@@ -52,17 +53,18 @@ async function shelf() {
     try { const { readFile } = await import('./import.js'); const r = await readFile(f), id = newId(); opened = id; history.pushState(null, '', '#' + id); await desk(id, r); if (r.lost) await tell('a few pictures didn’t come across', `${r.lost} of them only existed as links. add them again with the photo button.`); }
     catch (e) { open_.textContent = 'open a file'; await tell('couldn’t open that', e.message); } } });
   const open_ = btn('open a file', () => pick.click());
-  const rows = [...strays, ...posts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(p => el('li', {},
+  const row = p => el('li', {},
     btn(p.title || p.live?.title || 'untitled', () => { location.hash = p.id; }, { className: 'name' }),
     p.stray ? '' : el('div', { className: 'does' }, p.live && btn('take down', async () => {
       if (!await confirm_(`take “${p.live.title}” off your site?`, 'it goes back to being a draft. nothing gets deleted.', 'take it down')) return;
       try { await post('unpublish', { id: p.id }); await shelf(); } catch (e) { await tell('it’s still up', e.message); } }), btn('delete', async () => {
       if (!await confirm_(`delete “${p.title || 'untitled'}”?`, p.live ? 'it comes off your site straight away and its photos go too. you can’t undo this.' : 'the draft and its photos go for good. you can’t undo this.', 'delete it', 'keep it')) return;
       try { await post('delete', { id: p.id }); mine.drop(p.id); await shelf(); } catch (e) { await tell('it’s still there', e.message); } })),
-    el('p', { className: 'is' }, p.stray ? 'only on this device so far' : p.live ? el('a', { href: '/blog/' + p.slug, textContent: p.changed ? 'live, with changes you haven’t published' : 'live' }) : 'draft', `, ${today(p.updatedAt)}`)));
-  app.replaceChildren(top([el('a', { href: '/', textContent: 'alex gjinji' })], el('a', { href: '/blog', textContent: 'see the blog' }), btn('sign out', async () => { await post('logout'); gate(false); })),
+    el('p', { className: 'is' }, p.stray ? 'only on this device so far' : p.live ? el('a', { href: '/blog/' + p.slug, textContent: p.changed ? 'live, with changes you haven’t published' : 'live' }) : 'last touched', `${p.stray || p.live ? ',' : ''} ${today(p.updatedAt)}`));
+  const newest = [...strays, ...posts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), group = (name, ps) => ps.length ? el('section', {}, el('h2', { textContent: `${name}, ${ps.length}` }), el('ul', { className: 'mine' }, ...ps.map(row))) : '';
+  app.replaceChildren(top([el('a', { href: '/', textContent: 'alex gjinji' })], el('a', { href: 'https://vercel.com/sas-projects-95ee04bd/69sx-f9ep/analytics', target: '_blank', rel: 'noopener', textContent: 'views' }), el('a', { href: '/blog', textContent: 'see the blog' }), btn('sign out', async () => { await post('logout'); gate(false); })),
     el('main', { className: 'shelf-list' }, el('h1', { className: 'sr', textContent: 'your posts' }), el('div', { className: 'start' }, btn('write something new', () => { location.hash = newId(); }, { className: 'solid' }), open_, pick),
-      rows.length ? el('ul', { className: 'mine' }, ...rows) : el('p', { className: 'line', textContent: 'nothing written yet.' })));
+      group('drafts', newest.filter(p => !p.live)), group('published', newest.filter(p => p.live)), newest.length ? '' : el('p', { className: 'line', textContent: 'nothing written yet.' })));
   scrollTo(0, 0);
 }
 
@@ -109,7 +111,7 @@ async function desk(id, imported) {
   const waiting = () => { let n = 0; editor.state.doc.descendants(x => { if (x.type.name === 'photo' && x.attrs.up) n++; }); return n; };
   const blank = d => !d.title && !d.intro && !d.cover && !(d.body.content || []).some(n => n.content || n.type !== 'paragraph');
   const keepHere = () => { clearTimeout(localTimer); if (dirty) return mine.set(id, { rev, by, at: Date.now(), dirty: true, draft: current() }); };
-  function touched() { dirty = true; say('writing'); clearTimeout(localTimer); localTimer = setTimeout(() => { if (keepHere() && !waiting()) say('saved on this device'); }, 400); clearTimeout(timer); timer = setTimeout(save, Math.max(8000, 45000 - (Date.now() - lastSave))); buttons(); }  // every keystroke is kept here, the site gets a copy when you pause
+  function touched() { dirty = true; say('writing'); clearTimeout(localTimer); localTimer = setTimeout(() => { if (keepHere() && !waiting()) say('saved locally'); }, 400); clearTimeout(timer); timer = setTimeout(save, Math.max(8000, 45000 - (Date.now() - lastSave))); buttons(); }  // every keystroke is kept here, the site gets a copy when you pause
 
   async function save(path = 'save', more = {}, quick) {
     clearTimeout(timer); while (saving) await saving.catch(() => {});
@@ -117,11 +119,11 @@ async function desk(id, imported) {
     const d = current(); if (path === 'save' && blank(d) && !rev) return true;
     keepHere(); dirty = false; say(path === 'save' ? 'saving' : 'publishing');
     const body = { id, rev, by, draft: d, ...more };
-    lastSave = Date.now(); saving = post(path, body, quick && JSON.stringify(body).length < 60000 ? { keepalive: true } : {});
+    lastSave = Date.now(); saving = post(path, body, quick && JSON.stringify(body).length < 60000 ? { keepalive: true } : {}); buttons();
     try {
       const r = await saving; rev = r.rev; info = r; if (!dirty) { mine.drop(id); say(waiting() ? 'uploading photos' : r.live && !r.changed ? 'live' : 'saved'); } else keepHere(); buttons(); return r;
     } catch (e) {
-      dirty = true; keepHere(); say(e.status === 0 ? 'offline, saved on this device' : 'not saved yet, kept on this device');
+      dirty = true; keepHere(); say(e.status === 0 ? 'offline, kept here' : 'not sent, kept here');
       if (closed) return false;
       if (e.status === 401) { saving = null; if (await signInAgain()) return save(path, more); }
       else if (e.status === 409 && e.data.rev !== undefined) {
@@ -130,7 +132,7 @@ async function desk(id, imported) {
         dirty = false; mine.drop(id); await desk(id); return false;
       } else if (path !== 'save') throw e; else timer = setTimeout(save, 20000);
       return false;
-    } finally { saving = null; }
+    } finally { saving = null; if (!closed) buttons(); }
   }
 
   async function publish() {
@@ -155,7 +157,8 @@ async function desk(id, imported) {
   }
 
   const go = btn('publish', publish, { className: 'solid' });
-  function buttons() { const same = info.live && !info.changed && !dirty; go.textContent = info.live ? 'update' : 'publish'; go.disabled = same; }
+  const draftBtn = btn('save draft', () => save());
+  function buttons() { draftBtn.textContent = saving ? 'saving' : dirty || !rev ? 'save draft' : 'draft saved'; draftBtn.hidden = info.live && !info.changed && !dirty; draftBtn.disabled = !dirty || !!saving; const same = info.live && !info.changed && !dirty; go.textContent = info.live ? 'update' : 'publish'; go.disabled = same; }
 
   const pickCover = el('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => {
     const f = pickCover.files[0]; pickCover.value = ''; if (!f) return; coverBox.firstChild.textContent = 'uploading…';
@@ -191,8 +194,8 @@ async function desk(id, imported) {
   [title, intro].forEach(t => { t.oninput = () => { grow(t); touched(); }; t.onkeydown = e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (t === title) intro.focus(); else { editor.view.focus(); editor.commands.setTextSelection(1); } }; });
   document.title = `${draft.title || 'new post'}, write`;
   const main = el('main', {}, el('div', { className: 'sheet-top' }, title, intro), coverBox, pickCover, pick, page);
-  app.replaceChildren(top([btn('all posts', () => { location.hash = ''; }), status], go), bar, main);
-  drawCover(); buttons(); light(); say(dirty ? 'kept on this device' : info.live ? info.changed ? 'saved, not published' : 'live' : rev ? 'saved' : '');
+  app.replaceChildren(top([btn('all posts', () => { location.hash = ''; }), status], draftBtn, go), bar, main);
+  drawCover(); buttons(); light(); say(dirty ? 'kept here' : info.live ? info.changed ? 'saved, not published' : 'live' : rev ? 'saved' : '');
   const fit = () => app.querySelectorAll('textarea').forEach(grow); requestAnimationFrame(fit); document.fonts?.ready.then(fit);
   scrollTo(0, 0); if (!draft.title) title.focus(); if (dirty) timer = setTimeout(save, 1500);
 

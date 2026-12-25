@@ -19,6 +19,7 @@ input,textarea{font:inherit;color:inherit;letter-spacing:inherit;background:none
 /* your posts */
 .shelf-list{padding:calc(var(--vh)*7) var(--pad) calc(var(--vh)*20)}
 .start{display:flex;gap:26px;flex-wrap:wrap;align-items:center;margin-bottom:calc(var(--vh)*9)}
+.shelf-list section+section{margin-top:calc(var(--vh)*9)}.shelf-list h2{font:inherit;margin-bottom:6px}
 .mine{padding:0;list-style:none}
 .mine li{display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:baseline;padding:18px 0}
 .mine .name{font-size:clamp(24px,3.2vw,52px);line-height:1.08;letter-spacing:-.04em;text-align:left;overflow-wrap:anywhere}
@@ -60,3 +61,4 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.6)}
 .sheet h2{font-size:32px;line-height:1.08;letter-spacing:-.04em;font-weight:500;margin-bottom:16px;overflow-wrap:anywhere}
 .sheet p{margin-bottom:16px;overflow-wrap:anywhere}.sheet form{display:grid;gap:18px}.sheet .acts{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .sheet .acts button{min-height:44px}
+@media(max-width:480px){#status{max-width:26vw}}
