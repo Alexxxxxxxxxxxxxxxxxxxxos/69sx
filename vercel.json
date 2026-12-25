@@ -8,6 +8,14 @@
   "functions": {
     "api/blog.js": { "maxDuration": 30 }
   },
+  "redirects": [
+    {
+      "source": "/:path((?!blog/api/).*)",
+      "has": [{ "type": "host", "value": "(www\\.)?69sx\\.com" }],
+      "destination": "https://gjinji.com/:path",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/blog", "destination": "/api/blog?path=" },
     { "source": "/blog/:path*", "destination": "/api/blog?path=:path*" },

@@ -1,5 +1,5 @@
 // turns a saved post into html. every tag is written here, so nothing in a post can add its own markup.
-export const SITE = 'https://www.69sx.com';
+export const SITE = 'https://gjinji.com';
 const V = '2';
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const isImage = s => typeof s === 'string' && /^\/blog\/img\/[a-z0-9-]+\.(jpg|png|webp|gif)$/.test(s);
