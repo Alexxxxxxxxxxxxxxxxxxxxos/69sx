@@ -1,0 +1,62 @@
+/* the writing page. the post itself is styled by blog.css, so what you write is what people get */
+.write [hidden]{display:none!important}
+.write header{position:sticky;top:0;background:#fff;pointer-events:auto;gap:18px}
+.write header .side{display:flex;gap:20px;align-items:center;white-space:nowrap}
+.write header button,.write header a{padding:12px 0}
+.write button:hover{text-decoration:underline;text-underline-offset:.25em}
+.write button:disabled{opacity:.35;cursor:default;text-decoration:none}
+#status{overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.solid{background:#000;color:#fff;padding:12px 18px!important;min-height:44px}
+input,textarea{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;border-radius:0;padding:0;width:100%;outline-offset:6px}
+::placeholder{color:inherit;opacity:.38}
+
+/* signing in */
+.gate{padding:calc(var(--vh)*20) var(--pad)}.gate form{margin-top:40px;max-width:420px;display:grid;gap:20px;justify-items:start}
+.gate label,.sheet label{display:block;width:100%}
+.gate input,.sheet input{border-bottom:2px solid;padding:10px 0;font-size:18px;margin-top:4px}
+.oops{min-height:1.4em}
+
+/* your posts */
+.shelf-list{padding:calc(var(--vh)*7) var(--pad) calc(var(--vh)*20)}
+.start{display:flex;gap:26px;flex-wrap:wrap;align-items:center;margin-bottom:calc(var(--vh)*9)}
+.mine{padding:0;list-style:none}
+.mine li{display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:baseline;padding:18px 0}
+.mine .name{font-size:clamp(24px,3.2vw,52px);line-height:1.08;letter-spacing:-.04em;text-align:left;overflow-wrap:anywhere}
+.mine .does{display:flex;gap:18px;flex-wrap:wrap;justify-content:flex-end}.mine .does button{padding:12px 0}
+@media(max-width:760px){.mine li{grid-template-columns:1fr}.mine .does{justify-content:flex-start;order:3}}
+.mine .is{grid-column:1;font-weight:400}
+
+/* the page you write on */
+.sheet-top{padding:calc(var(--vh)*7) var(--pad) calc(var(--vh)*5)}
+.sheet-top textarea{display:block;resize:none;overflow:hidden;outline:none}
+.sheet-top textarea.intro{margin-top:24px;max-width:34em}
+.write .cover{position:relative}
+.add-cover{display:block;margin:0 var(--pad) 40px;padding:12px 0;text-decoration:underline;text-underline-offset:.25em}
+.ProseMirror{outline:none;min-height:60vh;padding-bottom:240px!important}
+.ProseMirror .w{opacity:1}
+.ProseMirror>p.is-editor-empty:first-child::before,.ProseMirror .big.is-empty::before,.ProseMirror h2.is-empty::before,.ProseMirror h3.is-empty::before{content:attr(data-placeholder);float:left;height:0;opacity:.38;pointer-events:none}
+.ProseMirror>table,.ProseMirror .tableWrapper{width:var(--col);margin:0 auto 1.15em;overflow-x:auto;font-size:16px;line-height:1.4}
+.ProseMirror .selectedCell{background:#ddd}
+.ProseMirror hr.ProseMirror-selectednode{outline:3px solid;outline-offset:4px}
+.ProseMirror-gapcursor{position:relative;width:var(--col)!important;display:none;pointer-events:none}
+.ProseMirror-focused .ProseMirror-gapcursor{display:block}.ProseMirror-gapcursor::after{content:"";position:absolute;top:-2px;width:22px;border-top:2px solid}
+.photo textarea{display:block;resize:none;overflow:hidden;font-size:16px;font-weight:400;line-height:1.4;margin-top:10px;outline:none}
+.photo.on>img,.photo.on>.shot{outline:3px solid #000;outline-offset:3px}
+.photo.busy img{opacity:.35}
+.photo .tools{display:flex;flex-wrap:wrap;gap:0 18px;font:500 15px/1.4 Geist,"Helvetica Neue",Arial,sans-serif;margin-top:4px}
+.photo .tools button{padding:12px 0}.photo .tools [aria-pressed=true]{text-decoration:underline;text-underline-offset:.25em}
+@media(max-width:760px){.photo .tools,.photo textarea{width:auto;margin-inline:var(--pad)}.photo textarea{width:calc(100% - var(--pad)*2)}}
+
+/* the tools: along the top on a computer, just above the keyboard on a phone */
+#bar{position:sticky;top:var(--top);z-index:8;background:#000;color:#fff;display:flex;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--pad) - 11px);touch-action:pan-x}
+#bar::-webkit-scrollbar{display:none}
+#bar button{flex:none;min-height:44px;padding:0 11px;font-size:15px;white-space:nowrap}
+#bar button[aria-pressed=true]{background:#fff;color:#000}
+#bar i{flex:none;width:18px}
+@media(max-width:760px){#bar{position:fixed;inset:auto 0 0;top:auto;padding-bottom:env(safe-area-inset-bottom);transform:translateY(calc(var(--kb,0px)*-1))}.write header .side{gap:16px}.write header{gap:12px}}
+
+dialog.sheet{margin:auto;border:0;padding:32px;width:min(100% - 32px,480px);max-height:calc(100% - 32px);background:#fff;color:#000}
+dialog.sheet::backdrop{background:rgba(0,0,0,.6)}
+.sheet h2{font-size:32px;line-height:1.08;letter-spacing:-.04em;font-weight:500;margin-bottom:16px;overflow-wrap:anywhere}
+.sheet p{margin-bottom:16px;overflow-wrap:anywhere}.sheet form{display:grid;gap:18px}.sheet .acts{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.sheet .acts button{min-height:44px}

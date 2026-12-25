@@ -1,0 +1,56 @@
+/* the blog: same big type as the front page, then a calm column to actually read */
+@view-transition{navigation:auto}
+.blog header{position:absolute}
+.blog header [aria-current]{text-decoration:underline;text-underline-offset:.25em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.blog .w{opacity:calc(.13 + .87*var(--on,1))}
+.blog{--col:min(100% - var(--pad)*2,700px)}
+.blog .line{overflow-wrap:break-word}
+.intro{font-size:clamp(20px,1.7vw,26px);line-height:1.35;letter-spacing:-.02em;max-width:34em}
+time{white-space:nowrap}
+
+/* the list */
+.list{padding:calc(var(--top) + var(--vh)*12) var(--pad) calc(var(--vh)*20)}
+.entry{padding-bottom:calc(var(--vh)*18)}
+.entry a{display:block;text-decoration:none}
+.entry .intro{margin-top:24px}.entry p:last-child{margin-top:12px}
+.peek{display:inline-block;height:.84em;aspect-ratio:var(--r);vertical-align:-.1em;margin:0 .06em;max-width:100%;overflow:hidden}
+.peek img{display:block;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+@media(hover:hover){.entry a:hover .peek img,.end a:hover .peek img{transform:scale(1.12)}}
+
+/* a post */
+.opener{padding:calc(var(--top) + var(--vh)*12) var(--pad) calc(var(--vh)*7)}
+.opener .intro{margin:28px 0 20px}
+.opener h1+p:not(.intro){margin-top:28px}.opener p{text-wrap:balance}
+.photo{margin:clamp(36px,4.5vw,72px) auto;width:min(100%,calc(var(--vh)*92*(var(--r))))}
+.photo img{display:block;width:100%;height:auto;aspect-ratio:var(--r)}
+.photo figcaption{margin-top:10px;font-size:15px;line-height:1.4;font-weight:400}
+.cover{margin-top:0}.cover{max-width:calc(100% - var(--pad)*2)}
+.body{padding-bottom:calc(var(--vh)*20)}
+.body>*{width:var(--col);margin-inline:auto}
+.body{font-size:19px;line-height:1.58;font-weight:400}
+.body>p,.body>ul,.body>ol,.body>pre,.body>.table{margin-block:0 1.15em}
+.body p{text-wrap:pretty}
+.body h2{font-size:clamp(28px,2.7vw,42px);line-height:1.12;letter-spacing:-.035em;font-weight:600;margin-block:1.7em .6em;text-wrap:balance}
+.body h3{font-size:1em;line-height:1.4;font-weight:700;margin-block:2em .4em}
+.body strong,.body b{font-weight:700}
+.body a{text-underline-offset:.2em;text-decoration-thickness:1px;overflow-wrap:anywhere}
+.body ul,.body ol{padding-left:1.3em}.body li+li,.body li>ul,.body li>ol{margin-top:.4em}.body li p{margin:0}
+.body>.big{width:auto;margin:clamp(72px,11vw,170px) var(--pad);font-weight:500;font-size:clamp(34px,6.4vw,120px);line-height:1.05}
+.body blockquote{margin-block:2em;font-size:1.32em;line-height:1.4;letter-spacing:-.015em;font-weight:500}
+.body blockquote p+p{margin-top:.7em}
+.body hr{border:0;height:1.6em;margin-block:2.4em;background:radial-gradient(circle,currentColor 2.5px,transparent 3px) center/22px 100% no-repeat,radial-gradient(circle,currentColor 2.5px,transparent 3px) calc(50% - 22px)/22px 100% no-repeat,radial-gradient(circle,currentColor 2.5px,transparent 3px) calc(50% + 22px)/22px 100% no-repeat}
+.body code{font:.86em/1.5 ui-monospace,Menlo,monospace}.body pre{overflow-x:auto;padding:18px 20px;background:#000;color:#fff}
+.body>.column{width:min(var(--col),calc(var(--vh)*92*(var(--r))))}
+.body>.wide{width:min(100% - var(--pad)*2,calc(var(--vh)*92*(var(--r))))}
+.body>.full{width:100%}.body>.full figcaption{padding:0 var(--pad)}
+.body .table{overflow-x:auto;font-size:16px;line-height:1.4}
+.body table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.body th,.body td{text-align:left;vertical-align:top;padding:10px 20px 10px 0;border-bottom:1px solid currentColor;min-width:6em}
+.body th{font-weight:700}.body td p,.body th p{margin:0}
+
+/* the way out */
+.end{background:#000;color:#fff;padding:calc(var(--vh)*16) var(--pad) calc(var(--vh)*18)}
+.end>p:first-child:not(.line){margin-bottom:20px}.end a{text-decoration:none}.end .line a{text-decoration:underline}
+@media(max-width:760px){.body{font-size:18px}.body>.column,.body>.wide{width:100%}.cover{max-width:100%}.body>.photo figcaption,.cover figcaption{padding:0 var(--pad)}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}.peek img{transition:none}}
